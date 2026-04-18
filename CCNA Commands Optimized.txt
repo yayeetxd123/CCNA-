@@ -1,0 +1,1162 @@
+======================================================================
+📘 DAY 4: BASIC DEVICE MANAGEMENT & CONFIGURATION
+======================================================================
+
+--- 1. РЕЖИМИ НА УПРАВЛЕНИЕ (CLI MODES) ---
+Router> enable                          # Влизане в Privileged EXEC mode
+Router# disable                         # Връщане в User EXEC mode
+Router# configure terminal              # Влизане в Global Configuration mode
+Router(config)# exit                    # Връщане едно ниво назад
+Router(config)# end                     # Директно връщане в Privileged EXEC (#)
+Router(config)# do [command]            # Изпълнение на EXEC команди от Config mode
+                                         (Пример: do show ip interface brief)
+
+--- 2. СИГУРНОСТ И ПАРОЛИ (SECURITY) ---
+Router(config)# hostname [name]         # Промяна на името на устройството
+Router(config)# enable password [pass]  # Парола за Privileged EXEC (слаба/Type 0)
+Router(config)# enable secret [pass]    # Парола за Privileged EXEC (силна/Type 5/9)
+Router(config)# service password-encryption # Криптира всички plain-text пароли (Type 7)
+Router(config)# banner motd #[msg]#     # Настройва "съобщение на деня" при логване
+
+--- 3. УПРАВЛЕНИЕ НА КОНФИГУРАЦИЯТА ---
+Router# show running-config             # Преглед на текущата конфигурация (в RAM)
+Router# show startup-config             # Преглед на записаната конфигурация (в NVRAM)
+Router# copy running-config startup-config # Запаметяване на промените (Официално)
+Router# write                           # Запаметяване (Бърз/Legacy начин)
+Router# write memory                    # Същото като 'write'
+Router# erase startup-config            # Изтриване на записаната конфигурация
+Router# reload                          # Рестартиране на устройството
+
+--- 4. ПОЛЕЗНИ КОМАНДИ ЗА КОРЕКЦИЯ ---
+Router(config)# no [command]            # Премахва дадена конфигурация/парола
+                                         (Пример: no enable secret)
+======================================================================
+📘 DAY 6: ETHERNET LAN SWITCHING & ARP
+======================================================================
+
+--- 1. ПРОВЕРКА НА СВЪРЗАНОСТТА (CONNECTIVITY) ---
+Router# ping [ip-address]               # Тестване на връзка до IP адрес
+C:\> arp -a                              # Преглед на ARP таблицата (Windows/OSX/Linux)
+Router# show arp                         # Преглед на ARP таблицата на Cisco устройство
+                                          (Свързва IP с MAC адрес - Layer 3 към 2)
+
+--- 2. УПРАВЛЕНИЕ НА MAC АДРЕСНАТА ТАБЛИЦА (SWITCHING) ---
+Switch# show mac address-table           # Показва цялата MAC таблица (CAM table)
+Switch# show mac address-table dynamic   # Показва само научените динамично адреси
+Switch# show mac address-table interface [type/number] 
+                                         # Показва MAC адресите на конкретен порт
+Switch# show mac address-table count     # Показва броя на записите (колко устройства има)
+
+--- 3. ИЗТРИВАНЕ НА ЗАПИСИ (MAINTENANCE) ---
+Switch# clear mac address-table dynamic  # Изтрива ВСИЧКИ динамични MAC адреси
+Switch# clear mac address-table dynamic address [mac-addr]
+                                         # Изтрива точно определен MAC адрес
+Switch# clear mac address-table dynamic interface [type/number]
+                                         # Изтрива адресите, научени на този порт
+
+--- 4. ДОПЪЛНИТЕЛНИ ПОЛЕЗНИ КОМАНДИ ---
+Switch(config)# mac address-table static [mac] vlan [id] interface [id]
+                                         # Ръчно добавяне на статичен MAC адрес
+Switch# show interface [id]              # Показва информация за порта (скорост, дуплекс)
+
+======================================================================
+📘 DAY 8: IPv4 ADDRESSING & INTERFACE MANAGEMENT
+======================================================================
+
+--- 1. КОНФИГУРАЦИЯ НА ИНТЕРФЕЙС (CONFIGURATION) ---
+Router(config)# interface [id]          # Влизане в настройки на интерфейс
+                                         (Пример: interface GigabitEthernet0/0)
+Router(config-if)# ip address [ip] [mask] # Задаване на IP и Subnet Mask
+Router(config-if)# description [text]   # Описание (напр. Link to Core_Switch)
+Router(config-if)# no shutdown          # Активиране на интерфейса (UP)
+Router(config-if)# shutdown             # Деактивиране на интерфейса (DOWN)
+
+--- 2. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ip interface brief         # Най-важната команда! Бърз статус на всички портове.
+                                         (Гледай за 'Status' и 'Protocol' да са 'Up/Up')
+Router# show interfaces [id]            # Детайлна инфо: Скорост, MTU, грешки (collisions/input errors)
+Router# show ip interface [id]          # Показва L3 настройки: ACLs, Proxy ARP, Split Horizon
+Router# show interfaces description     # Виждаш всички описания накуп (помага за ориентация)
+
+--- 3. ДОПЪЛНИТЕЛНИ ПОЛЕЗНИ КОМАНДИ ---
+Router(config-if)# ip address dhcp      # Казваш на интерфейса да си вземе IP автоматично
+Router# show controllers [id]           # Използва се в лабове за серийни кабели (виждаш DCE/DTE)
+Router# ping [ip]                       # Задължителен тест след конфигурация
+
+======================================================================
+📘 DAY 9: SWITCH INTERFACE SETTINGS (SPEED, DUPLEX, RANGE)
+======================================================================
+
+--- 1. ГЛОБАЛНА ПРОВЕРКА НА ПОРТОВЕТЕ ---
+Switch# show interfaces status          # Най-полезният изглед за суич! 
+                                          (Виждаш: Speed, Duplex, VLAN и Status на една линия)
+
+--- 2. КОНФИГУРАЦИЯ НА СКОРОСТ И ДУПЛЕКС ---
+Switch(config-if)# speed [10|100|1000]  # Ръчно задаване на скорост (Mbps)
+Switch(config-if)# duplex [half|full|auto] # Ръчно задаване на дуплекс режим
+Switch(config-if)# speed auto           # Връщане към автоматично договаряне
+Switch(config-if)# duplex auto          # Връщане към автоматично договаряне
+
+--- 3. ГРУПОВА КОНФИГУРАЦИЯ (INTERFACE RANGE) ---
+Switch(config)# interface range [type] [start-end]
+                                         # Променяш много портове едновременно
+                                         (Пример: interface range f0/1 - 10)
+                                         (Пример за различни портове: interface range f0/1 - 5, g0/1 - 2)
+
+--- 4. ДИАГНОСТИКА ПРИ ПРОБЛЕМИ ---
+Switch# show interfaces [id]            # Търси за "late collisions" (често знак за Duplex Mismatch)
+Switch# show interfaces [id] counters    # Показва брой изпратени/получени пакети и грешки
+
+======================================================================
+📘 DAY 11: IPv4 STATIC ROUTING
+======================================================================
+
+--- 1. ПРОВЕРКА НА РУТИНГ ТАБЛИЦАТА ---
+Router# show ip route                   # Показва цялата таблица (Routing Table)
+Router# show ip route static            # Показва САМО статично конфигурираните пътища
+Router# show ip route [ip-address]      # Показва точно кой път се ползва за конкретно IP
+
+--- 2. КОНФИГУРАЦИЯ НА СТАТИЧНИ ПЪТИЩА ---
+# А) Чрез Next-Hop (най-често използвано):
+Router(config)# ip route [network] [mask] [next-hop-ip]
+
+# Б) Чрез Exit-Interface (ползвай предимно за Point-to-Point линкове):
+Router(config)# ip route [network] [mask] [exit-interface]
+
+# В) Напълно специфициран (най-сигурен за Ethernet):
+Router(config)# ip route [network] [mask] [exit-interface] [next-hop-ip]
+
+--- 3. СПЕЦИАЛНИ ТИПОВЕ МАРШРУТИ ---
+# Default Route (Gateway of Last Resort):
+Router(config)# ip route 0.0.0.0 0.0.0.0 [next-hop/exit-int]
+
+# Floating Static Route (Резервен път):
+# Слага се по-високо Administrative Distance (AD) от основния протокол (напр. >1).
+Router(config)# ip route [network] [mask] [next-hop] [AD-value]
+(Пример: ip route 10.1.1.0 255.255.255.0 192.168.1.1 210)
+
+--- 4. ВАЖНИ ДЕТАЙЛИ ---
+Router(config)# no ip route [network] [mask] [next-hop] # Премахване на маршрут
+Router# ping [ip]                       # Проверка на връзката
+Router# traceroute [ip]                 # Проверка на пътя (през кои рутери минава)
+
+======================================================================
+📘 DAY 16/17/18: VLANs, TRUNKING & INTER-VLAN ROUTING
+======================================================================
+
+--- 1. СЪЗДАВАНЕ И ПРОВЕРКА НА VLAN (LAYER 2) ---
+Switch(config)# vlan [id]               # Създаване на VLAN
+Switch(config-vlan)# name [text]        # Именуване на VLAN (за лесна диагностика)
+Switch# show vlan brief                 # Проверка на всички VLAN-и и техните портове
+
+--- 2. ACCESS & TRUNK КОНФИГУРАЦИЯ ---
+Switch(config-if)# switchport mode access          # Задаване на порта като Access
+Switch(config-if)# switchport access vlan [id]     # Приписване на порта към конкретен VLAN
+Switch(config-if)# switchport mode trunk           # Задаване на порта като Trunk
+Switch(config-if)# switchport trunk encapsulation dot1q # Нужна при по-стари суичове
+Switch(config-if)# switchport trunk native vlan [id]    # Промяна на Native VLAN (Default е 1)
+Switch(config-if)# switchport trunk allowed vlan [ids]  # Ограничаване на VLAN-ите по трунка
+                                                     (Пример: 10,20,30 или add 40)
+Switch# show interfaces trunk                      # Проверка на активните Trunk линкове
+
+--- 3. ROUTER ON A STICK (ROUTER CONFIG) ---
+Router(config)# interface [id].[sub-id]            # Създаване на под-интерфейс (Subinterface)
+                                                     (Пример: g0/0.10)
+Router(config-subif)# encapsulation dot1q [vlan-id] # Задаване на VLAN таг
+Router(config-subif)# ip address [ip] [mask]       # IP адресът става Default Gateway за този VLAN
+Router(config-subif)# encapsulation dot1q [id] native # Маркира този VLAN като Native (без таг)
+
+--- 4. LAYER 3 SWITCHING (SVI & ROUTED PORTS) ---
+Switch(config)# ip routing                         # ЗАДЪЛЖИТЕЛНО: Активира рутирането на суича
+Switch(config)# interface vlan [id]                # Създаване на SVI (Switch Virtual Interface)
+Switch(config-if)# ip address [ip] [mask]          # Gateway адрес за съответния VLAN
+Switch(config-if)# no shutdown                     # Активиране на SVI
+
+# Конфигуриране на Routed Port (като на рутер):
+Switch(config-if)# no switchport                   # Превръща порта от L2 в L3
+Switch(config-if)# ip address [ip] [mask]          # Вече можеш да сложиш IP директно на порта
+
+--- 5. ПОЛЕЗНИ КОМАНДИ ЗА ПОЧИСТВАНЕ ---
+Router(config)# default interface [id]             # Връща всички фабрични настройки на порт
+
+======================================================================
+📘 DAY 19: DTP (DYNAMIC TRUNKING) & VTP (VLAN TRUNKING PROTOCOL)
+======================================================================
+
+--- 1. DTP (DYNAMIC TRUNKING PROTOCOL) ---
+# Настройки на режимите:
+Switch(config-if)# switchport mode dynamic auto      # Пасивен: Става Trunk само ако отсреща го поискат.
+Switch(config-if)# switchport mode dynamic desirable # Активен: Опитва се активно да формира Trunk.
+Switch(config-if)# switchport nonegotiate            # ИЗКЛЮЧВА DTP: Задължително при "static trunk/access".
+
+# Проверка:
+Switch# show interfaces [id] switchport              # Най-важната команда! Виждаш "Administrative" срещу "Operational" режим.
+
+--- 2. VTP (VLAN TRUNKING PROTOCOL) ---
+# Основни настройки:
+Switch(config)# vtp domain [name]          # Всички суичове трябва да са в еднакъв домейн.
+Switch(config)# vtp password [pass]        # Опционално, но препоръчително за сигурност.
+Switch(config)# vtp version [1|2|3]        # Обикновено се ползва версия 2 за CCNA нива.
+
+# VTP Режими:
+Switch(config)# vtp mode server            # По подразбиране. Може да създава/трие VLAN-и.
+Switch(config)# vtp mode client            # Само получава VLAN-и. НЕ може да ги променя локално.
+Switch(config)# vtp mode transparent       # Не участва, само препраща VTP реклами. Има собствени VLAN-и.
+Switch(config)# vtp mode off               # Напълно изключва VTP (при версия 3).
+
+# Проверка и диагностика:
+Switch# show vtp status                    # Гледай "Configuration Revision"! По-високо число пренаписва всичко.
+Switch# show vtp password                  # Проверка на паролата (ако има такава).
+
+--- 3. ТАБЛИЦА ЗА ДОГОВАРЯНЕ (DTP MATRIX) ---
+# Dynamic Auto + Dynamic Auto           = Access
+# Dynamic Auto + Dynamic Desirable      = Trunk
+# Dynamic Desirable + Dynamic Desirable = Trunk
+# Static Trunk + Dynamic Auto/Desirable = Trunk
+
+======================================================================
+📘 DAY 20/21/22: SPANNING TREE PROTOCOL (STP / RSTP)
+======================================================================
+
+--- 1. ОСНОВНИ ПРОВЕРКИ ---
+Switch# show spanning-tree              # Виждаш кой е Root, приоритети и статуси на портове.
+Switch# show spanning-tree vlan [id]    # STP информация само за конкретен VLAN.
+Switch# show spanning-tree interface [id] detail # Детайлно инфо (BPDU таймери, PortFast и др.)
+
+--- 2. ИЗБОР НА ROOT BRIDGE (ELECTION) ---
+# Начин 1: Чрез Приоритет (Най-сигурният начин):
+Switch(config)# spanning-tree vlan [id] priority [0-61440] 
+                 # Трябва да е кратно на 4096. По-ниско = По-вероятно да е Root.
+
+# Начин 2: Чрез Макроси:
+Switch(config)# spanning-tree vlan [id] root primary   # Задава приоритет 24576.
+Switch(config)# spanning-tree vlan [id] root secondary # Задава приоритет 28672.
+
+--- 3. МОДИФИКАЦИЯ НА ПЪТЯ (PATH SELECTION) ---
+Switch(config-if)# spanning-tree vlan [id] cost [value] # Сменя цената на порта (STP Cost).
+Switch(config-if)# spanning-tree vlan [id] port-priority [value] # Последен шанс за избор на път.
+
+--- 4. STP FEATURES (PORTFAST & BPDU GUARD) ---
+# PortFast (за крайни устройства - PC, Printer):
+Switch(config-if)# spanning-tree portfast          # Активира на конкретен порт.
+Switch(config)# spanning-tree portfast default     # Активира на всички Access портове.
+
+# BPDU Guard (защита от нежелани суичове):
+Switch(config-if)# spanning-tree bpduguard enable  # Изключва порта, ако получи BPDU.
+Switch(config)# spanning-tree portfast bpduguard default # Пуска го навсякъде с PortFast.
+
+# Възстановяване от Error-Disable:
+Switch# show errdisable recovery                   # Проверка на таймерите.
+Switch(config)# errdisable recovery cause bpduguard # Автоматично вдига порта след грешка.
+Switch(config)# errdisable recovery interval [sec] # Колко време да чака (30-86400).
+
+--- 5. РАЗШИРЕНА ЗАЩИТА (GUARDS) ---
+Switch(config-if)# spanning-tree guard root        # Root Guard: Не позволява на порта да стане Root.
+Switch(config-if)# spanning-tree guard loop        # Loop Guard: Предпазва от еднопосочни линкове.
+Switch(config-if)# spanning-tree bpdufilter enable # Спира пращането/получаването на BPDU. (ВНИМАНИЕ!)
+
+--- 6. RAPID STP (802.1w) ---
+Switch(config)# spanning-tree mode rapid-pvst      # Превключва към бързия STP (стандарт днес).
+Switch(config-if)# spanning-tree link-type point-to-point # Форсира P2P режим (за Full Duplex).
+
+======================================================================
+📘 DAY 23: ETHERCHANNEL (PAgP, LACP, STATIC & L3)
+======================================================================
+
+--- 1. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Switch# show etherchannel summary        # НАЙ-ВАЖНАТА команда! Гледай за флаговете:
+                                          (P = Bundled in port-channel, D = Down, I = Standalone)
+Switch# show etherchannel port-channel   # Детайлно инфо за логическия интерфейс.
+Switch# show etherchannel load-balance   # Виждаш метода на разпределяне на трафика.
+
+--- 2. КОНФИГУРАЦИЯ НА LAYER 2 ETHERCHANNEL ---
+# Задължително: Влез в range и се увери, че настройките са еднакви!
+Switch(config)# interface range [ids]
+Switch(config-if-range)# channel-group [ID] mode [mode]
+
+# РЕЖИМИ (MODES):
+# LACP (Standard - 802.3ad):
+#   - active: Опитва се активно да договори EtherChannel.
+#   - passive: Чака отсрещната страна да поиска.
+# PAgP (Cisco Proprietary):
+#   - desirable: Опитва се активно да договори EtherChannel.
+#   - auto: Чака отсрещната страна да поиска.
+# Static:
+#   - on: Форсира EtherChannel без протокол (ВНИМАНИЕ: риск от Loops!).
+
+--- 3. LAYER 3 ETHERCHANNEL (ЗА ВРЪЗКА МЕЖДУ L3 СУИЧОВЕ) ---
+Switch(config)# interface range [ids]
+Switch(config-if-range)# no switchport              # Превръща портовете в L3
+Switch(config-if-range)# channel-group [ID] mode [mode]
+Switch(config)# interface port-channel [ID]        # Влизаш в логическия интерфейс
+Switch(config-if)# ip address [ip] [mask]           # Слагаш IP на целия канал
+
+--- 4. LOAD BALANCING (ОПЦИОНАЛНО) ---
+Switch(config)# port-channel load-balance [src-mac | dst-mac | src-dst-ip]
+# Избираш по какъв критерий суичът да разпределя пакетите между кабелите.
+
+--- 5. ТАБЛИЦА ЗА СЪВМЕСТИМОСТ ---
+# Active   + Active/Passive = LACP Trunk
+# Passive  + Passive        = NO TRUNK
+# Desirable + Desirable/Auto = PAgP Trunk
+# Auto     + Auto           = NO TRUNK
+
+======================================================================
+📘 DAY 25: DYNAMIC ROUTING (RIPv2 & EIGRP)
+======================================================================
+
+--- 1. RIPv2 (ROUTING INFORMATION PROTOCOL) ---
+Router(config)# router rip              # Влизане в RIP режим
+Router(config-router)# version 2        # ЗАДЪЛЖИТЕЛНО: Версия 2 поддържа VLSM
+Router(config-router)# no auto-summary  # Спира обединяването на мрежи (Класово)
+Router(config-router)# network [net-id] # Активира RIP на интерфейси в тази мрежа
+                                         (Забележка: RIP ползва Classful мрежи тук)
+
+# Опции и Оптимизация:
+Router(config-router)# passive-interface [id]     # Спира пращането на ъпдейти към даден порт
+Router(config-router)# default-information originate # Споделя своя Default Route с другите
+Router(config-router)# distance [1-255] # Смяна на AD (Default RIP = 120)
+
+--- 2. EIGRP (ENHANCED INTERIOR GATEWAY ROUTING PROTOCOL) ---
+Router(config)# router eigrp [AS-number] # AS числото (1-65535) ТРЯБВА да е еднакво навсякъде!
+Router(config-router)# no auto-summary   # Силно препоръчително за EIGRP
+Router(config-router)# network [ip] [wildcard] # Активира EIGRP на конкретни интерфейси
+Router(config-router)# eigrp router-id [id]    # Ръчно задаване на ID (напр. 1.1.1.1)
+
+# Пасивни интерфейси (Сигурност):
+Router(config-router)# passive-interface default # Прави всички портове пасивни
+Router(config-router)# no passive-interface [id] # Пуска EIGRP само на нужния порт
+
+--- 3. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ip protocols               # НАЙ-ВАЖНАТА команда (виждаш AS, K-values, мрежи)
+Router# show ip route                   # Търси код 'R' за RIP и 'D' за EIGRP
+Router# show ip eigrp neighbors         # Проверка дали виждаш съседните рутери
+Router# show ip eigrp topology          # Виждаш всички пътища (Successor & Feasible Successor)
+
+--- 4. БЪРЗО СРАВНЕНИЕ ---
+# Протокол |  Тип  | Metric | AD  |  Standard  |
+# ---------|-------|--------|-----|------------|
+# RIPv2    | DistV | Hops   | 120 | Open (RFC) |
+# EIGRP    | AdvDV | K-vals | 90  | Cisco (p)  |
+
+======================================================================
+📘 DAY 26/27/28: OSPFv2 (SINGLE-AREA) & SERIAL CONNECTIONS
+======================================================================
+
+--- 1. ОСНОВНА КОНФИГУРАЦИЯ НА OSPF ---
+Router(config)# router ospf [process-id]       # Process ID (1-65535) е локален (не трябва да съвпада)
+Router(config-router)# router-id [id]          # Ръчно ID (напр. 1.1.1.1). Силно препоръчително!
+Router(config-router)# network [ip] [wildcard] area [area-id] # Активиране по мрежи
+Router(config-if)# ip ospf [process] area [id] # Активиране директно на интерфейса (по-модерен начин)
+
+--- 2. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ip ospf neighbor                  # ПЪРВА СТЪПКА: Проверка за съседи (Full/2-Way)
+Router# show ip ospf interface brief           # Бърз преглед на активирани портове, Area и Cost
+Router# show ip ospf interface [id]            # Виждаш Таймери, Network Type и DR/BDR статус
+Router# show ip ospf database                  # Преглед на LSDB (LSA типове)
+Router# show ip protocols                      # Виждаш Router ID, Area и AD (Default OSPF = 110)
+Router# clear ip ospf process                  # Рестарт на процеса (нужно след смяна на Router ID)
+
+--- 3. ОПТИМИЗАЦИЯ И МЕТРИКА (COST) ---
+Router(config-router)# auto-cost reference-bandwidth [Mbps] 
+                                               # ЗАДЪЛЖИТЕЛНО: Промени на 1000 или 10000 за гигабитови мрежи
+Router(config-if)# ip ospf cost [value]        # Ръчно задаване на цена на линка (прескача формулата)
+Router(config-if)# bandwidth [kbps]            # Променя логическата скорост (не се препоръчва за OSPF)
+Router(config-router)# default-information originate # Споделя Default Route с останалите
+
+--- 4. ТАЙМЕРИ, ТИПОВЕ МРЕЖИ И СИГУРНОСТ ---
+Router(config-if)# ip ospf hello-interval [sec] # Default: 10s (Broadcast) / 30s (P2P)
+Router(config-if)# ip ospf dead-interval [sec]  # Default: 4 x Hello
+Router(config-if)# ip ospf network [point-to-point | broadcast] # Смяна на типа мрежа
+Router(config-if)# ip ospf priority [0-255]     # 0 = Никога DR/BDR; 255 = Най-висок шанс за DR
+Router(config-if)# ip mtu [bytes]               # MTU трябва да съвпада, иначе съседството "забива" в EXSTART
+
+# Authentication:
+Router(config-if)# ip ospf authentication-key [pass] # Задава паролата
+Router(config-if)# ip ospf authentication            # Активира проверката
+
+--- 5. SERIAL CONNECTIONS (WAN) ---
+Router(config-if)# encapsulation [hdlc | ppp]  # HDLC е Cisco default; PPP е индустриален стандарт
+Router(config-if)# clock rate [bps]             # Конфигурира се САМО на DCE страната на кабела
+Router# show controllers [id]                   # Виждаш дали кабелът е DCE или DTE и дали има "Clock"
+
+--- 6. ПАСИВНИ ИНТЕРФЕЙСИ ---
+Router(config-router)# passive-interface [id]   # Спира Hellos към този порт
+Router(config-router)# passive-interface default # Прави всичко пасивно
+Router(config-router)# no passive-interface [id] # Активира само нужните линкове
+
+======================================================================
+📘 DAY 29: FIRST HOP REDUNDANCY PROTOCOLS (HSRP & VRRP)
+======================================================================
+
+--- 1. HSRP (HOT STANDBY ROUTER PROTOCOL) - Cisco Proprietary ---
+Router(config-if)# standby version 2        # Силно препоръчително (поддържа IPv6 и повече групи)
+Router(config-if)# standby [group] ip [VIP] # Задава Виртуалния IP (Gateway за потребителите)
+Router(config-if)# standby [group] priority [0-255] # По-високо = Active. (Default е 100)
+Router(config-if)# standby [group] preempt  # Позволява на рутера да си върне Active ролята, 
+                                             ако се рестартира и има по-висок приоритет.
+
+# Проверка:
+Router# show standby                        # Пълна информация (VIP, Virtual MAC, Hello timers)
+Router# show standby brief                  # Бърз преглед: кой е Active, кой е Standby.
+
+--- 2. VRRP (VIRTUAL ROUTER REDUNDANCY PROTOCOL) - Open Standard ---
+Router(config-if)# vrrp [group] ip [VIP]    # Задава Виртуалния IP
+Router(config-if)# vrrp [group] priority [1-254] # По-високо = Master. (Default е 100)
+Router(config-if)# vrrp [group] preempt     # При VRRP е включено по подразбиране, но е добре да се знае.
+
+# Проверка:
+Router# show vrrp                           # Детайлна инфо за Master/Backup статуса.
+Router# show vrrp brief                     # Бърз преглед на състоянието.
+
+--- 3. СРАВНЕНИЕ НА ТЕРМИНОЛОГИЯТА ---
+# Характеристика|      HSRP (Cisco)       |      VRRP (Standard)     |
+# --------------|-------------------------|--------------------------|
+# Роля 1        | Active                  | Master                   |
+# Роля 2        | Standby                 | Backup                   |
+# Virtual MAC   | 0000.0C9F.Fxxx (v2)     | 0000.5E00.01xx           |
+# Multicast IP  | 224.0.0.102 (v2)        | 224.0.0.18               |
+
+======================================================================
+📘 DAY 31/32/33: IPv6 ADDRESSING & ROUTING
+======================================================================
+
+--- 1. ГЛОБАЛНИ НАСТРОЙКИ ---
+Router(config)# ipv6 unicast-routing        # ЗАДЪЛЖИТЕЛНО: Без това рутерът не рутира IPv6!
+
+--- 2. КОНФИГУРАЦИЯ НА ИНТЕРФЕЙСИ ---
+Router(config-if)# ipv6 enable              # Генерира Link-Local адрес (FE80::), без Global IP.
+Router(config-if)# ipv6 address [IP/Prefix] # Ръчно задаване на Global Unicast адрес.
+                                             (Пример: 2001:db8:acad::1/64)
+Router(config-if)# ipv6 address [prefix/64] eui-64 
+                                             # Автоматично генерира Host частта от MAC адреса.
+Router(config-if)# ipv6 address autoconfig  # SLAAC: Научава префикса от рутера и се самонастройва.
+Router(config-if)# ipv6 address [IP/Prefix] anycast 
+                                             # Конфигурира Anycast адрес (един адрес на много машини).
+
+--- 3. IPv6 СТАТИЧНО РУТИРАНЕ ---
+Router(config)# ipv6 route [Dest/Prefix] [Next-Hop-IP]
+Router(config)# ipv6 route [Dest/Prefix] [Exit-Interface] [Next-Hop-IP]
+                                             # При IPv6 е силно препоръчително да ползваш и двете,
+                                               особено ако Next-Hop е Link-Local адрес.
+Router(config)# ipv6 route ::/0 [Next-Hop]  # Default Route за IPv6.
+
+--- 4. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ipv6 interface brief           # Бърз преглед на Global и Link-Local адреси.
+Router# show ipv6 interface [id]            # Виждаш Join-натите Multicast групи (напр. FF02::1).
+Router# show ipv6 route                     # Показва IPv6 рутинг таблицата.
+Router# show ipv6 neighbor                  # Еквивалентът на 'show arp' (Neighbor Discovery Table).
+Router# ping ipv6 [address]                 # Тест на връзката.
+
+--- 5. ТИПОВЕ АДРЕСИ (ЗА ПОМНЕНЕ) ---
+# Unspecified:    ::
+# Loopback:       ::1
+# Link-Local:     FE80:: /10
+# Unique Local:   FC00:: /7
+# Global Unicast: 2000:: /3
+# Multicast:      FF00:: /8
+
+======================================================================
+📘 DAY 34: STANDARD ACCESS CONTROL LISTS (ACL)
+======================================================================
+
+--- 1. СЪЗДАВАНЕ (NAMED/MODERN WAY - ПРЕПОРЪЧИТЕЛНО) ---
+Router(config)# ip access-list standard [NAME | NUMBER]
+                                         # Номера: 1-99 или 1300-1999
+Router(config-std-nacl)# [seq-number] permit [IP] [wildcard]
+Router(config-std-nacl)# [seq-number] deny any
+Router(config-std-nacl)# remark [Description]  # За добавяне на коментар
+
+# Примери:
+# permit host 192.168.1.1     (Само едно IP)
+# permit 192.168.1.0 0.0.0.255 (Цяла мрежа)
+# permit any                   (Всички)
+
+--- 2. ПРИЛОЖЕНИЕ (APPLICATION) ---
+Router(config-if)# ip access-group [NAME | NUMBER] [in | out]
+                                         # 'in' - проверява преди да влезе в рутера
+                                         # 'out' - проверява преди да излезе от порта
+
+--- 3. РЕДАКТИРАНЕ И ПРЕПОДРЕДБА (RESEQUENCE) ---
+Router(config)# ip access-list resequence [ID] [start] [step]
+                                         # (Пример: resequence MY_ACL 10 10)
+                                         # Подрежда правилата през 10, за да има място за нови.
+
+--- 4. ПРОВЕРКА (VERIFICATION) ---
+Router# show access-lists               # Виждаш всички списъци и "match" брояча
+Router# show ip access-lists [ID]       # Виждаш конкретен списък с номер на линиите
+Router# show ip interface [ID]          # Виждаш кой ACL е приложен на дадения порт
+
+--- 5. ЛЕГАСИ НАЧИН (OLD SCHOOL) ---
+Router(config)# access-list [1-99] permit [IP] [wildcard]
+                                         # Не позволява триене на отделни линии!
+
+======================================================================
+📘 DAY 35: EXTENDED ACCESS CONTROL LISTS (ACL)
+======================================================================
+
+--- 1. СЪЗДАВАНЕ (NAMED/MODERN WAY - ПРЕПОРЪЧИТЕЛНО) ---
+Router(config)# ip access-list extended [NAME | NUMBER]
+                                         # Номера: 100-199 или 2000-2699
+Router(config-ext-nacl)# [seq] [permit|deny] [protocol] [src] [dst] [operator port]
+
+# Примери за синтаксис:
+# 1. Спиране на HTTP (Port 80) от един хост до друг:
+# deny tcp host 10.1.1.1 host 10.1.1.100 eq 80
+
+# 2. Позволяване на цяла мрежа да пингва сървър (ICMP):
+# permit icmp 10.1.1.0 0.0.0.255 host 10.1.1.100
+
+# 3. Позволяване на всичко останало (IP включва TCP/UDP/ICMP):
+# permit ip any any
+
+--- 2. ОПЕРАТОРИ ЗА ПОРТОВЕ ---
+# eq [port]      - Равно на (Equal)
+# neq [port]     - Различно от (Not Equal)
+# gt [port]      - По-голямо от (Greater Than)
+# lt [port]      - По-малко от (Less Than)
+# range [p1 p2]  - Диапазон от портове (напр. range 20 21 за FTP)
+
+--- 3. ПРИЛОЖЕНИЕ И УПРАВЛЕНИЕ ---
+Router(config-if)# ip access-group [NAME | ID] [in | out]
+Router(config)# ip access-list resequence [NAME] [start] [step] # Пренареждане на линиите
+Router(config-ext-nacl)# remark [Description]  # Описание на правилото
+
+--- 4. ПРОВЕРКА (VERIFICATION) ---
+Router# show access-lists               # Гледай "matches" за потвърждение на трафика
+Router# show ip access-lists            # Детайлен преглед с поредни номера
+Router# show ip interface [id]          # Проверка в коя посока е приложен (Inbound/Outbound)
+
+--- 5. ЛЕГАСИ НАЧИН (OLD SCHOOL) ---
+Router(config)# access-list [100-199] [permit|deny] [proto] [src] [dst] [port]
+
+======================================================================
+📘 DAY 36: NEIGHBOR DISCOVERY (CDP & LLDP)
+======================================================================
+
+--- 1. CDP (CISCO DISCOVERY PROTOCOL) - Cisco Proprietary ---
+# Глобално управление:
+Router(config)# cdp run                 # Включва CDP глобално (по подразбиране е ON)
+Router(config)# no cdp run              # Изключва CDP за цялото устройство
+
+# Управление на интерфейс:
+Router(config-if)# [no] cdp enable      # Включва/изключва CDP само за този порт
+
+# Таймери и версии:
+Router(config)# cdp timer [sec]         # Честота на съобщенията (Default: 60s)
+Router(config)# cdp holdtime [sec]      # Колко време да пази инфо за съсед (Default: 180s)
+Router(config)# [no] cdp advertise-v2   # Управление на версия 2 (повече инфо за VLAN/Duplex)
+
+# Проверка (Verification):
+Router# show cdp neighbors              # НАЙ-ПОЛЕЗНАТА: Виждаш Device ID, Local Int, Capability, Platform, Port ID
+Router# show cdp neighbors detail       # Виждаш и IP адреса на съседа + версия на софтуера
+Router# show cdp entry [name]           # Същата детайлна инфо, но само за конкретно устройство
+Router# show cdp interface              # Статус на CDP по портове
+
+--- 2. LLDP (LINK LAYER DISCOVERY PROTOCOL) - Standard 802.1AB ---
+# Глобално управление:
+Router(config)# lldp run                # Включва LLDP (по подразбиране често е OFF)
+
+# Управление на интерфейс (Гъвкавост):
+Router(config-if)# [no] lldp transmit   # Дали да ИЗПРАЩА съобщения
+Router(config-if)# [no] lldp receive    # Дали да ПРИЕМА съобщения
+
+# Таймери:
+Router(config)# lldp timer [sec]        # (Default: 30s)
+Router(config)# lldp holdtime [sec]     # (Default: 120s)
+Router(config)# lldp reinit [sec]       # Таймер за забавяне при рестарт на интерфейса
+
+# Проверка (Verification):
+Router# show lldp neighbors             # Стандартният списък със съседи
+Router# show lldp neighbors detail      # Детайлна инфо (IP, възможности, име)
+Router# show lldp interface             # Проверка на TX/RX статуса по портове
+
+--- 3. ОСНОВНИ РАЗЛИКИ ---
+# Характеристика|      CDP (Cisco)        |      LLDP (Standard)     |
+# --------------|-------------------------|--------------------------|
+# Стандарт      | Cisco Proprietary       | IEEE 802.1AB             |
+# Включен       | По подразбиране (ON)    | Обикновено (OFF)         |
+# На порт       | On / Off                | Transmit / Receive / Off |
+# Таймери       | 60 / 180 сек            | 30 / 120 сек             |
+
+======================================================================
+📘 DAY 37: NTP (NETWORK TIME PROTOCOL) & CLOCK MANAGEMENT
+======================================================================
+
+--- 1. РЪЧНА НАСТРОЙКА (MANUAL CLOCK) ---
+Router# clock set [hh:mm:ss] [day] [month] [year]  # Сверяване на софтуерния часовник
+Router# calendar set [hh:mm:ss] [day] [month] [year]# Сверяване на хардуерния часовник
+Router# clock update-calendar                     # Копира времето от Clock към Calendar
+Router# clock read-calendar                       # Копира времето от Calendar към Clock
+
+# Проверка:
+Router# show clock detail                         # Виждаш часа и източника (NTP или User)
+Router# show calendar                             # Проверка на хардуерния часовник
+
+--- 2. ЧАСОВИ ЗОНИ (TIMEZONES) ---
+Router(config)# clock timezone [NAME] [offset]    # (Пример: clock timezone EET 2)
+Router(config)# clock summer-time [NAME] recurring # Автоматична лятна смяна на часа
+
+--- 3. NTP КОНФИГУРАЦИЯ (SERVER/CLIENT) ---
+Router(config)# ntp server [IP] prefer            # Указва външен сървър (prefer = приоритет)
+Router(config)# ntp master [stratum]              # Прави рутера NTP СЪРВЪР (Default Stratum: 8)
+Router(config)# ntp source [interface]            # Препоръчително: ползвай Loopback0 за стабилност
+Router(config)# ntp peer [IP]                     # Синхронизация между два рутера на едно ниво
+
+--- 4. NTP СИГУРНОСТ (AUTHENTICATION) ---
+Router(config)# ntp authenticate                  # Включва защитата
+Router(config)# ntp authentication-key [id] md5 [pass] # Създава ключ
+Router(config)# ntp trusted-key [id]              # Казва кои ключове са валидни
+Router(config)# ntp server [IP] key [id]          # Прилага ключа към конкретен сървър
+
+--- 5. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ntp status                           # ПЪРВА СТЪПКА: Гледай дали е "Clock is synchronized"
+                                                   (Виждаш и твоя Stratum)
+Router# show ntp associations                   # Виждаш всички сървъри и кой е избран (маркиран с '*')
+Router# show logging                              # Проверка дали логовете вече имат правилни клейма
+
+======================================================================
+📘 DAY 38: DNS (DOMAIN NAME SYSTEM)
+======================================================================
+
+--- 1. ПРОВЕРКА ОТ СТРАНА НА КЛИЕНТА (PC/WINDOWS) ---
+C:\> ipconfig /all              # Виждаш кой е твоят DNS сървър
+C:\> nslookup [URL]             # Питаш DNS-а: "Кое е IP-то на този сайт?"
+C:\> ipconfig /displaydns       # Показва локалния кеш (какво вече знаеш)
+C:\> ipconfig /flushdns         # Изтрива кеша (ползвай при проблеми с промяна на IP)
+
+--- 2. РУТЕРЪТ КАТО DNS КЛИЕНТ (RESOLVER) ---
+Router(config)# ip domain lookup       # Включва DNS заявките (Default: ON)
+Router(config)# ip name-server 8.8.8.8 # Кой сървър да пита рутерът, ако не знае името
+Router(config)# ip domain name [lab.com] # Добавя това име към всеки хост без точка
+                                         (напр. 'ping server1' става 'ping server1.lab.com')
+
+--- 3. РУТЕРЪТ КАТО DNS СЪРВЪР (HOST TABLE) ---
+Router(config)# ip dns server          # Активира рутера да отговаря на DNS заявки
+Router(config)# ip host [Name] [IP]    # Ръчен запис (Static Mapping)
+                                         (Пример: ip host PC-1 10.1.1.5)
+
+--- 4. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show hosts                     # Виждаш таблицата с имена и адреси
+Router# ping [hostname]                # Най-бързият тест: ако пингне по име, DNS работи!
+
+======================================================================
+📘 DAY 39: DHCP (SERVER, CLIENT & RELAY AGENT)
+======================================================================
+
+--- 1. ПРОВЕРКА ОТ СТРАНА НА КЛИЕНТА (PC) ---
+C:\> ipconfig /release          # Освобождава текущото IP (връща го на сървъра)
+C:\> ipconfig /renew            # Изисква ново IP (преминава през DORA процеса)
+
+--- 2. КОНФИГУРАЦИЯ НА ROUTER КАТО DHCP СЪРВЪР ---
+# СТЪПКА 1: Изключване на адреси (за сървъри, принтери, гейтуей)
+Router(config)# ip dhcp excluded-address [start-ip] [end-ip]
+
+# СТЪПКА 2: Създаване на пул и параметри
+Router(config)# ip dhcp pool [NAME]
+Router(dhcp-config)# network [net-id] [mask/prefix] # Пул от адреси за раздаване
+Router(dhcp-config)# default-router [IP]           # Default Gateway за клиентите
+Router(dhcp-config)# dns-server [IP1] [IP2]        # DNS сървъри
+Router(dhcp-config)# domain-name [lab.local]       # Домейн име
+Router(dhcp-config)# lease [days hours mins]       # Време за валидност (Default: 1 ден)
+
+--- 3. DHCP RELAY AGENT (IP HELPER) ---
+# Когато сървърът е в друга мрежа, рутерът трябва да "препрати" Broadcast заявката.
+Router(config)# interface [ID на интерфейса, където са КЛИЕНТИТЕ]
+Router(config-if)# ip helper-address [IP-на-DHCP-сървъра]
+
+--- 4. РУТЕРЪТ КАТО DHCP КЛИЕНТ ---
+Router(config-if)# ip address dhcp      # Интерфейсът си взема IP от външен сървър
+                                          (често се ползва за WAN/ISP връзки)
+
+--- 5. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ip dhcp binding            # НАЙ-ВАЖНАТА: Кое устройство (MAC) кое IP е взело
+Router# show ip dhcp pool               # Статистика: колко адреса са свободни/заети
+Router# show ip dhcp conflict           # Показва ако две устройства имат еднакво IP
+
+======================================================================
+📘 DAY 40: SNMP (SIMPLE NETWORK MANAGEMENT PROTOCOL)
+======================================================================
+
+--- 1. ОСНОВНА КОНФИГУРАЦИЯ (SNMP AGENT) ---
+Router(config)# snmp-server community [PASS] ro    # Read-Only: NMS може само да гледа данни.
+Router(config)# snmp-server community [PASS] rw    # Read-Write: NMS може и да променя настройки.
+
+# Опционална информация (за документация):
+Router(config)# snmp-server contact [NAME/EMAIL]   # Кой отговаря за това устройство.
+Router(config)# snmp-server location [RACK_1_ROOM_2] # Къде се намира физически.
+
+--- 2. КОНФИГУРАЦИЯ НА TRAPS (ИЗВЕСТИЯ) ---
+# Указване къде да се пращат автоматичните аларми:
+Router(config)# snmp-server host [NMS-IP] version [1|2c|3] [COMMUNITY-STRING]
+
+# Избор какви точно аларми да се пращат (Traps):
+Router(config)# snmp-server enable traps [TYPE]    # (Пример: traps linkdown, traps config)
+Router(config)# snmp-server enable traps           # Включва всички видове известия.
+
+--- 3. SNMP ВЕРСИИ (ЗА ИЗПИТА) ---
+# v1  - Най-стара, праща паролите (communities) в чист текст. Несигурна.
+# v2c - Най-масова, поддържа "Bulk" заявки, но все още ползва чист текст за пароли.
+# v3  - Модерна и сигурна. Поддържа криптиране и автентикация (User-based).
+
+--- 4. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show snmp                       # Обща статистика за SNMP пакетите.
+Router# show snmp community             # Списък на конфигурираните пароли.
+Router# show snmp host                  # Виждаш къде се пращат Traps.
+
+======================================================================
+📘 DAY 41: SYSLOG (LOGGING & MONITORING)
+======================================================================
+
+--- 1. ДЕСТИНАЦИИ ЗА ЛОГОВЕ (WHERE TO LOG) ---
+Router(config)# logging console [level]      # Логове директно в конзолния кабел (Default).
+Router(config)# logging buffered [size] [lvl] # Запазва логовете в RAM паметта на рутера.
+Router(config)# logging host [IP]            # Изпраща логовете към външен Syslog сървър.
+Router(config)# logging trap [level]         # Определя кои нива се пращат към сървъра.
+Router(config)# logging monitor [level]      # Логове за отдалечени сесии (SSH/Telnet).
+
+--- 2. НИВА НА КРИТИЧНОСТ (SYSLOG LEVELS) ---
+# 0 - Emergency (Системата е неизползваема)
+# 1 - Alert (Нужно е незабавно действие)
+# 2 - Critical (Критично състояние)
+# 3 - Error (Грешка)
+# 4 - Warning (Предупреждение)
+# 5 - Notice (Нормално, но важно състояние)
+# 6 - Informational (Информационни съобщения)
+# 7 - Debugging (Детайлно инфо за диагностика)
+# МНЕМОНИКА: "Every Alley Cat Eats Wet Nice Inner Dinner"
+
+--- 3. ФОРМАТ И ПОДОБРЕНИЯ (FORMATTING) ---
+Router(config)# service timestamps log datetime  # Показва точно дата и час (Препоръчително!)
+Router(config)# service sequence-numbers        # Номерира всяко събитие (за ред).
+Router(config-line)# logging synchronous         # ПРЕДПАЗВА от прекъсване на писането ти
+                                                 (подрежда логовете след твоята команда).
+
+--- 4. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show logging                # Показва съдържанието на буфера и настройките.
+Router# terminal monitor            # ЗАДЪЛЖИТЕЛНО за SSH/Telnet: позволява ти да виждаш
+                                      логовете в реално време на екрана.
+
+======================================================================
+📘 DAY 42: DEVICE ACCESS SECURITY (CONSOLE, TELNET, SSH)
+======================================================================
+
+--- 1. СИГУРНОСТ НА КОНЗОЛНИЯ ПОРТ ---
+# Начин 1: Само парола (По-малко сигурен)
+Router(config)# line console 0
+Router(config-line)# password [PASS]
+Router(config-line)# login             # ЗАДЪЛЖИТЕЛНО: Казва на рутера да пита за парола.
+
+# Начин 2: Локално име и парола (ПРЕПОРЪЧИТЕЛНО)
+Router(config)# username [NAME] secret [PASS] # 'secret' криптира паролата в конфигурацията.
+Router(config)# line console 0
+Router(config-line)# login local       # Проверява локалната база данни.
+
+--- 2. ДИСТАНЦИОННО УПРАВЛЕНИЕ (SVI НА СУИЧ) ---
+Switch(config)# interface vlan 1
+Switch(config-if)# ip address [IP] [MASK]
+Switch(config-if)# no shutdown
+Switch(config)# ip default-gateway [GW] # Нужно, за да влизаш в суича от друга мрежа.
+
+--- 3. TELNET КОНФИГУРАЦИЯ (НЕСИГУРЕН - ЧИСТ ТЕКСТ) ---
+Router(config)# line vty 0 4            # Влизаш в 5-те виртуални линии.
+Router(config-line)# login local        # Ползва локални юзъри.
+Router(config-line)# transport input telnet # Позволява САМО Telnet.
+Router(config-line)# exec-timeout [мин] [сек] # Изхвърля потребителя при неактивност.
+
+# Свързване:
+PC> telnet [IP]
+
+--- 4. SSH КОНФИГУРАЦИЯ (СИГУРЕН - КРИПТИРАН) ---
+# СТЪПКИ ЗА ГЕНЕРИРАНЕ:
+Router(config)# hostname [NAME]         # 1. Задължително име.
+Router(config)# ip domain name [LAB.COM]# 2. Задължителен домейн.
+Router(config)# crypto key generate rsa modulus 1024 # 3. Генериране на ключ (min 768 за v2).
+
+# ПРИЛАГАНЕ:
+Router(config)# line vty 0 15           # Пускаш повече линии.
+Router(config-line)# transport input ssh # ЗАБРАНЯВА Telnet (Най-добро за сигурност).
+Router(config-line)# login local
+
+# Свързване (от PC или друг рутер):
+Router# ssh -l [username] [ip-address]
+
+--- 5. ПРОВЕРКА И ЗАЩИТА ---
+Router# show ip ssh                    # Виждаш версията и настройките на SSH.
+Router(config-line)# access-class [ACL] in # Ограничава КОЙ може да влиза през SSH (с ACL).
+
+======================================================================
+📘 DAY 43: FILE MANAGEMENT (TFTP & FTP)
+======================================================================
+
+--- 1. РАЗУЗНАВАНЕ НА ФАЙЛОВАТА СИСТЕМА ---
+Router# show file systems       # Виждаш всички памети (flash, nvram, tftp, unix).
+Router# show flash:             # Списък на файловете в основната памет (IOS имиджи).
+Router# show version            # Виждаш кой файл е зареден в момента (System image file).
+
+--- 2. TFTP (TRIVIAL FILE TRANSFER PROTOCOL) ---
+# Характеристика: UDP, порт 69, няма автентикация (лесен, но несигурен).
+Router# copy tftp: flash:       # Сваляне на файл от сървъра към рутера.
+# Процес:
+# 1. Въвеждаш IP на TFTP сървъра.
+# 2. Въвеждаш името на файла (Source filename).
+# 3. Потвърждаваш името за запис (Destination filename).
+
+Router# copy running-config tftp: # Бекъп на текущата конфигурация към сървъра.
+
+--- 3. FTP (FILE TRANSFER PROTOCOL) ---
+# Характеристика: TCP, порт 20/21, изисква име и парола (по-сигурен и бърз).
+Router(config)# ip ftp username [USER] # Първо задаваш юзърнейм.
+Router(config)# ip ftp password [PASS] # След това задаваш парола.
+
+Router# copy ftp: flash:        # Сваляне на файл чрез FTP.
+# Процесът е същият като при TFTP, но рутерът ползва вече зададените юзър/парола.
+
+--- 4. ОБНОВЯВАНЕ (UPGRADE) И ПОЧИСТВАНЕ ---
+Router(config)# boot system flash:[FILE_NAME] 
+                                # Казваш на рутера: "При следващ рестарт зареди ТОЗИ файл".
+Router# delete flash:[FILE_NAME] # Изтрива файл (внимавай да не изтриеш текущия IOS!).
+Router# verify /md5 flash:[NAME] # Проверка дали файлът не е повреден (сравняваш хеша).
+
+--- 5. СРАВНЕНИЕ (QUICK LOOK) ---
+# Характеристика|      TFTP               |           FTP           |
+# --------------|-------------------------|-------------------------|
+# Транспорт     | UDP (Порт 69)           | TCP (Порт 20/21)        |
+# Сигурност     | Няма (без парола)       | Има (User/Pass)         |
+# Скорост       | По-бавен                | По-бърз                 |
+# Употреба      | Локални ъпдейти         | Трансфер през интернет  |
+
+======================================================================
+📘 DAY 44/45: NAT (STATIC, DYNAMIC & PAT)
+======================================================================
+
+--- 1. ОСНОВНИ КОМАНДИ ЗА ВСИЧКИ ВИДОВЕ NAT ---
+# СТЪПКА 1: Винаги дефинирай интерфейсите!
+Router(config-if)# ip nat inside         # Портът към вътрешната мрежа (LAN)
+Router(config-if)# ip nat outside        # Портът към интернет (WAN)
+
+--- 2. STATIC NAT (Едно към Едно) ---
+# Използва се за сървъри, които трябва да са достъпни отвън.
+Router(config)# ip nat inside source static [Private_IP] [Public_IP]
+
+--- 3. DYNAMIC NAT (Пул от адреси) ---
+# СТЪПКА 2: Дефинирай кои вътрешни IP-та имат право на NAT (ACL)
+Router(config)# access-list 1 permit 192.168.1.0 0.0.0.255
+
+# СТЪПКА 3: Създай пула от Публични адреси
+Router(config)# ip nat pool MY_POOL [Start_Public] [End_Public] netmask [Mask]
+
+# СТЪПКА 4: Свържи ги
+Router(config)# ip nat inside source list 1 pool MY_POOL
+
+--- 4. PAT / NAT OVERLOAD (Много към Един - Най-масов) ---
+# Вариант А: Използване на Пул с Overload
+Router(config)# ip nat inside source list 1 pool MY_POOL overload
+
+# Вариант Б: Използване на самия интерфейс на рутера (Най-често за домашен интернет)
+Router(config)# ip nat inside source list 1 interface [WAN-ID] overload
+
+--- 5. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show ip nat translations        # Виждаш активните транслации в реално време.
+Router# show ip nat statistics          # Виждаш броя транслации, грешки и пулове.
+Router# clear ip nat translation * # Изчиства таблицата (важно при тест на нови настройки).
+Router# debug ip nat                    # Виждаш как всеки пакет се превежда в конзолата.
+
+======================================================================
+📘 DAY 46: VOICE VLAN & POWER OVER ETHERNET (PoE)
+======================================================================
+
+--- 1. VOICE VLAN КОНФИГУРАЦИЯ ---
+# Обикновено един порт обслужва и PC, и IP Телефон (IP Phone).
+# Телефонът действа като малък 3-портов суич.
+
+Switch(config)# vlan 10                     # VLAN за данни (Data)
+Switch(config)# vlan 20                     # VLAN за глас (Voice)
+Switch(config)# interface [ID]
+Switch(config-if)# switchport mode access   # Портът остава Access!
+Switch(config-if)# switchport access vlan 10# Данните на PC-то отиват тук.
+Switch(config-if)# switchport voice vlan 20 # Гласът се тагва автоматично за VLAN 20.
+
+# Проверка:
+Switch# show interfaces [ID] switchport     # Гледай "Voice VLAN: 20"
+Switch# show mac address-table interface [ID]# Трябва да видиш 2 MAC адреса на един порт!
+
+--- 2. POWER OVER ETHERNET (PoE) ---
+# Позволява на суича да захранва устройства (телефони, камери, APs).
+
+Router(config-if)# power inline police      # Включва мониторинг на консумацията.
+                                             Ако устройството превиши лимита -> Shutdown.
+Router(config-if)# power inline police action log # Само записва в лога, без да спира порта.
+
+# Проверка и диагностика:
+Router# show power inline                   # Виждаш колко вата (Watts) харчи всяко устройство.
+Router# show power inline police [ID]       # Детайли за защитата на конкретен порт.
+
+======================================================================
+📘 DAY 47: QUALITY OF SERVICE (QoS) - MQC MODEL
+======================================================================
+
+--- СТЪПКА 1: CLASS-MAP (ИДЕНТИФИЦИРАНЕ) ---
+# Тук казваш на рутера: "Търси този специфичен трафик".
+Router(config)# class-map [NAME]
+Router(config-cmap)# match protocol [http | voice | routing-protocol]
+Router(config-cmap)# match access-group [ACL-NUMBER] # Ползвай ACL за конкретни IP-та.
+
+--- СТЪПКА 2: POLICY-MAP (ДЕЙСТВИЕ) ---
+# Тук казваш: "Какво да правим с този намерен трафик?"
+Router(config)# policy-map [NAME]
+Router(config-pmap)# class [CLASS-NAME]       # Извикваш вече създадения клас.
+Router(config-pmap-c)# set ip dscp [VALUE]    # Маркираш го (напр. ef за Глас, af41 за Видео).
+Router(config-pmap-c)# priority percent [1-100] # LLQ (Low Latency Queuing) - Най-висок приоритет!
+Router(config-pmap-c)# bandwidth percent [1-100]# Гарантирана скорост, но без "експресна" опашка.
+
+--- СТЪПКА 3: SERVICE-POLICY (ПРИЛАГАНЕ) ---
+# Тук "залепваш" политиката за самия интерфейс.
+Router(config-if)# service-policy output [POLICY-NAME]
+                 # Обикновено се прилага на 'output', когато трафикът излиза към WAN.
+
+--- ПРОВЕРКА И МОНИТОРИНГ ---
+Router# show policy-map interface [ID] # НАЙ-ВАЖНАТА: Виждаш колко пакета са маркирани
+                                         и дали има изхвърлени (drops) в опашките.
+Router# show class-map                  # Проверка на критериите за съвпадение.
+
+======================================================================
+📘 DAY 49: LAYER 2 PORT SECURITY
+======================================================================
+
+--- 1. АКТИВИРАНЕ (ОСНОВНИ СТЪПКИ) ---
+Switch(config-if)# switchport mode access      # ЗАДЪЛЖИТЕЛНО: Не работи на 'dynamic' портове.
+Switch(config-if)# switchport port-security    # Включва защитата.
+
+--- 2. УПРАВЛЕНИЕ НА MAC АДРЕСИ ---
+Switch(config-if)# switchport port-security maximum [n] # Колко MAC-а са позволени (Def: 1).
+Switch(config-if)# switchport port-security mac-address sticky # Научава MAC адреса и го 
+                                                                 записва в Running-Config.
+Switch(config-if)# switchport port-security mac-address [MAC]  # Ръчно задаване.
+
+--- 3. РЕАКЦИЯ ПРИ НАРУШЕНИЕ (VIOLATION MODES) ---
+# Mode      | Traffic Drop | Log/SNMP | Counter Increment | Shutdown Port |
+# ----------|--------------|----------|-------------------|---------------|
+# SHUTDOWN  | Yes          | Yes      | Yes               | YES (Default) |
+# RESTRICT  | Yes          | Yes      | Yes               | No            |
+# PROTECT   | Yes          | No       | No                | No            |
+
+Switch(config-if)# switchport port-security violation [shutdown | restrict | protect]
+
+--- 4. АВТОМАТИЧНО ВЪЗСТАНОВЯВАНЕ (ERROR RECOVERY) ---
+# Ако портът е в 'err-disabled', можеш да го вдигнеш автоматично вместо с 'sh / no sh'.
+Switch(config)# errdisable recovery cause psecure-violation
+Switch(config)# errdisable recovery interval [sec] # (Default: 300 сек)
+
+--- 5. СТАРЕЕНЕ (AGING) ---
+Switch(config-if)# switchport port-security aging time [min]
+Switch(config-if)# switchport port-security aging type [absolute | inactivity]
+                                         # Absolute: Изтича точно след Х минути.
+                                         # Inactivity: Изтича само ако няма трафик Х минути.
+
+--- 6. ПРОВЕРКА (VERIFICATION) ---
+Switch# show port-security interface [ID] # Детайлна инфо (Current MACs, Violations).
+Switch# show port-security                # Списък на всички защитени портове.
+Switch# show mac address-table secure     # Кои MAC адреси се считат за "сигурни".
+
+======================================================================
+📘 DAY 50: DHCP SNOOPING (LAYER 2 SECURITY)
+======================================================================
+
+--- 1. АКТИВИРАНЕ (ГЛОБАЛНО И ПО VLAN) ---
+Switch(config)# ip dhcp snooping            # Включва функцията глобално.
+Switch(config)# ip dhcp snooping vlan [ID]  # Указва за кои VLAN-и да следи.
+
+--- 2. ДОВЕРЕНИ VS НЕДОВЕРЕНИ ПОРТОВЕ ---
+# По подразбиране всички портове са UNTRUSTED (недоверени).
+# Сървърите и ъплинковете ТРЯБВА да бъдат доверени.
+
+Switch(config-if)# ip dhcp snooping trust   # Приложи на порта към DHCP сървъра 
+                                              или към другия суич.
+
+--- 3. ЗАЩИТА ОТ STARVATION (RATE LIMIT) ---
+# Спира хакерите, които пращат хиляди заявки, за да изчерпят пула от адреси.
+Switch(config-if)# ip dhcp snooping limit rate [n] # Ограничава пакетите в секунда.
+
+--- 4. ВАЖНО ЗА CCNA ЛАБОВЕТЕ (OPTION 82) ---
+Switch(config)# no ip dhcp snooping information option
+# ЗАЩО? Cisco суичовете добавят Option 82 по подразбиране. Ако DHCP сървърът 
+# не го очаква, той ще отхвърли заявката. Изключи го, ако клиентите не получават IP!
+
+--- 5. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Switch# show ip dhcp snooping               # Виждаш общия статус и кои VLAN-и са активни.
+Switch# show ip dhcp snooping binding      # НАЙ-ВАЖНАТА: Виждаш базата данни – кой 
+                                              MAC адрес на кой порт кое IP е взел.
+Switch# show ip dhcp snooping statistics   # Виждаш колко лоши DHCP пакети са спрени.
+
+======================================================================
+📘 DAY 51: DYNAMIC ARP INSPECTION (DAI)
+======================================================================
+
+--- 1. АКТИВИРАНЕ (ПО VLAN) ---
+Switch(config)# ip arp inspection vlan [ID]  # Включва проверката за конкретния VLAN.
+# ВНИМАНИЕ: DAI изисква DHCP Snooping Binding Table, за да работи!
+
+--- 2. ДОВЕРЕНИ VS НЕДОВЕРЕНИ ПОРТОВЕ ---
+# По подразбиране всички портове са UNTRUSTED (проверяват се).
+# Портовете към други суичи/рутери трябва да са TRUSTED.
+
+Switch(config-if)# ip arp inspection trust   # Тези портове не се проверяват.
+
+--- 3. ЗАЩИТА ОТ DOS (RATE LIMITING) ---
+# Спира "ARP Flooding" атаки.
+Switch(config-if)# ip arp inspection limit rate [n] burst interval [sec]
+# Ако лимитът се превиши -> портът става err-disabled.
+
+Switch(config)# errdisable recovery cause arp-inspection # Автоматично "лекуване".
+
+--- 4. ДОПЪЛНИТЕЛНИ ПРОВЕРКИ (VALIDATE) ---
+Switch(config)# ip arp inspection validate src-mac dst-mac ip
+# Проверява дали MAC адресите в Ethernet хедъра съвпадат с тези в ARP тялото.
+
+--- 5. РАБОТА СЪС СТАТИЧНИ АДРЕСИ (ARP ACL) ---
+# Тъй като устройствата със статични IP-та не са в DHCP Binding таблицата,
+# DAI ще ги блокира. Трябва да ги добавиш ръчно:
+
+Switch(config)# arp access-list STATIC_DEVICES
+Switch(config-arp-nacl)# permit ip host [IP] mac host [MAC]
+Switch(config)# ip arp inspection filter STATIC_DEVICES vlan [ID]
+
+--- 6. ПРОВЕРКА (VERIFICATION) ---
+Switch# show ip arp inspection              # Общ статус и статистика на дропнатите пакети.
+Switch# show ip arp inspection interfaces   # Списък на Trusted/Untrusted портове и лимити.
+Switch# show ip dhcp snooping binding       # Проверка на базата данни, която DAI ползва.
+
+======================================================================
+📘 DAY 53: GRE TUNNELS (GENERIC ROUTING ENCAPSULATION)
+======================================================================
+
+--- 1. КОНФИГУРАЦИЯ НА ТУНЕЛА ---
+# СТЪПКА 1: Създаване на виртуалния интерфейс
+Router(config)# interface tunnel [номер]         # (Пример: interface tunnel 0)
+
+# СТЪПКА 2: Конфигуриране на "краката" на тунела (Физическите адреси)
+Router(config-if)# tunnel source [Gig0/0 | IP]   # Твоят ВЪНШЕН (WAN) интерфейс или IP.
+Router(config-if)# tunnel destination [Remote_IP]# Публичното IP на отсрещния рутер.
+
+# СТЪПКА 3: Адресиране на самия тунел (Логически адрес)
+Router(config-if)# ip address [IP] [Mask]        # (Пример: 10.0.0.1 255.255.255.252)
+                                                   Адресите в двата края трябва да са 
+                                                   в една и съща подмрежа!
+
+--- 2. ПАКЕТНА ЕНКАПСУЛАЦИЯ (КАКВО СЕ СЛУЧВА?) ---
+# GRE добавя нов IP хедър. Пакетът изглежда така:
+# [ New IP Header (Public) ] [ GRE Header ] [ Original IP Header (Private) ] [ Data ]
+
+--- 3. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+Router# show interface tunnel [номер]            # Търси "Tunnel is up, line protocol is up".
+Router# show ip interface brief                  # Виждаш Tunnel интерфейса в списъка.
+Router# ping [Отсрещното_Tunnel_IP]              # Първият тест за връзка през тунела.
+
+======================================================================
+📘 DAY 54: VRF-LITE (VIRTUAL ROUTING & FORWARDING)
+======================================================================
+
+--- 1. КОНФИГУРАЦИЯ (СТЪПКА ПО СТЪПКА) ---
+
+# СТЪПКА 1: Дефиниране на VRF инстанцията
+Router(config)# ip vrf [VRF_NAME]             # Създава виртуалния рутер
+
+# СТЪПКА 2: Присъединяване на интерфейс към VRF
+Router(config)# interface [interface-id]
+Router(config-if)# ip vrf forwarding [NAME]    
+# ВНИМАНИЕ: Тази команда ИЗТРИВА IP адреса от интерфейса!
+
+# СТЪПКА 3: Конфигуриране на IP адрес (ОТНОВО)
+Router(config-if)# ip address [IP] [MASK]      # Сега адресът принадлежи на VRF-а
+
+--- 2. РУТИРАНЕ ВЪВ VRF ---
+
+# Статичен маршрут за конкретен VRF:
+Router(config)# ip route vrf [NAME] [network] [mask] [next-hop]
+
+# Стартиране на OSPF във VRF:
+Router(config)# router ospf [ID] vrf [NAME]
+
+--- 3. ПРОВЕРКА И ДИАГНОСТИКА (VERIFICATION) ---
+
+Router# show ip vrf                            # Списък на активните VRF и интерфейси
+Router# show ip route vrf [NAME]               # Показва таблицата САМО за този VRF
+Router# ping vrf [NAME] [IP_ADDRESS]           # Трябва да кажеш на рутера коя таблица да гледа
+Router# traceroute vrf [NAME] [IP_ADDRESS]     # Проследяване на пътя в рамките на VRF
+
+======================================================================
+📘 DAY 58: WLC INITIAL SETUP & CONNECTIVITY
+======================================================================
+
+--- 1. ВРЪЗКАТА СУИЧ <-> WLC (ETHERCHANNEL) ---
+# КРИТИЧНО: WLC не разбира от LACP или PAgP! 
+# Трябва да настроиш суича на режим "ON" (Static LAG).
+
+Switch(config)# interface range [ID-та на портовете]
+Switch(config-if-range)# channel-group 1 mode on
+Switch(config-if-range)# switchport mode trunk
+
+--- 2. ПЪРВОНАЧАЛЕН WIZARD (CLI) ---
+# Когато за първи път пуснеш WLC през конзолния кабел:
+
+> Terminate autoinstall? [yes]       # Винаги 'yes', освен ако нямаш TFTP сървър.
+> System Name: [WLC-1]               # Име на контролера.
+> Administrative User/Pass           # Твоите данни за влизане в GUI.
+> Management Interface IP            # IP-то, на което ще го достъпваш през браузър.
+> Management Interface VLAN          # Обикновено Native VLAN или специфичен мениджмънт VLAN.
+> LAG [yes/no]                       # Ако на суича си пуснал 'mode on', тук даваш 'yes'.
+
+--- 3. ГРАФИЧЕН ИНТЕРФЕЙС (GUI) СТЪПКИ ---
+# След като Wizard-ът приключи, влизаш през https://[Management-IP]
+
+1. WLANs: Създаваш SSID (името на Wi-Fi мрежата).
+2. Security: Избираш WPA2/WPA3 и задаваш парола (PSK).
+3. Controller: Конфигурираш интерфейси и VLAN mapping.
+4. Wireless: Управляваш твоите Access Points (APs).
+
+--- 4. ПРОВЕРКА (VERIFICATION) ---
+WLC# show interface summary          # Виждаш статуса на Management и други портове.
+WLC# show sysinfo                    # Обща информация за версията и името.
+WLC# show wlan summary               # Кои Wi-Fi мрежи са активни в момента.
+
+======================================================================
+📘 DAY 60: DATA FORMATS (JSON, XML, & YAML)
+======================================================================
+
+--- 1. XML (eXtensible Markup Language) ---
+# ХАРАКТЕРИСТИКА: Използва тагове <tag></tag>. Много прилича на HTML.
+# УПОТРЕБА: NETCONF протокол.
+
+<interface>
+  <name>GigabitEthernet1</name>
+  <description>Primary Uplink</description>
+  <enabled>true</enabled>
+</interface>
+
+--- 2. JSON (JavaScript Object Notation) ---
+# ХАРАКТЕРИСТИКА: Използва фигурни скоби {}, квадратни скоби [] и двойки "key": "value".
+# УПОТРЕБА: REST APIs (най-популярният формат в модерните мрежи).
+
+{
+  "interface": {
+    "name": "GigabitEthernet1",
+    "description": "Primary Uplink",
+    "enabled": true
+  }
+}
+
+--- 3. YAML (YAML Ain't Markup Language) ---
+# ХАРАКТЕРИСТИКА: Използва отстъпи (indentation) и тирета (-). Най-лесен за четене.
+# УПОТРЕБА: Ansible playbooks.
+
+interface:
+  name: GigabitEthernet1
+  description: Primary Uplink
+  enabled: true
+
+--- 4. CISCO CLI ПРОВЕРКА ---
+# Можеш да видиш как рутерът превежда обикновената команда в структуриран вид:
+
+Router# show interfaces | format     # По подразбиране често изкарва XML
+Router# show ip interface brief | display xml
